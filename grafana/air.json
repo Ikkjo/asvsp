@@ -1,0 +1,102 @@
+{
+  "uid": "vazduh",
+  "title": "Kvalitet vazduha",
+  "schemaVersion": 41,
+  "refresh": "1m",
+  "timezone": "Europe/Belgrade",
+  "panels": [
+    {
+      "id": 3,
+      "title": "B01   •   Razlike između gradova pri sličnom vremenu   /   Srbija − Austrija, najmanje 24 uparena sata",
+      "type": "table",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "air"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 10
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "air"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT to_char(period,'YYYY-MM') AS \"Mesec\", rs_city AS \"Srbija\", at_city AS \"Austrija\", hours AS \"Upareni sati\",\n round(rs25::numeric,1) AS \"PM₂.₅ RS\", round(at25::numeric,1) AS \"PM₂.₅ AT\",\n round(d25::numeric,1) AS \"Δ PM₂.₅ (µg/m³)\", round(d10::numeric,1) AS \"Δ PM₁₀ (µg/m³)\"\nFROM comparison ORDER BY period DESC, rs_city, at_city"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "R01   •   Spoljni senzori u Srbiji i Austriji   /   Tekući sat je nepotpun",
+      "type": "table",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "air"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 24,
+        "h": 12
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "air"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "\nSELECT to_char(hour_utc AT TIME ZONE 'Europe/Belgrade','DD.MM. HH24:MI') AS \"Početak sata\",\n country AS \"Zemlja\", coalesce(city,'Van područja') AS \"Područje\",location_id AS \"Lokacija\",\n round(pm25::numeric,1) AS \"PM₂.₅ (µg/m³)\", readings AS \"Očitavanja\", quarters AS \"Četvrtine sata\",\n round(p90::numeric,1) AS \"Istorijski P90\",\n CASE WHEN hour_utc + interval '70 minutes' <= now() AND quarters=4\n THEN round((pm25-p90)::numeric,1) END AS \"Razlika (µg/m³)\"\nFROM live WHERE hour_utc >= date_trunc('hour',now())-interval '2 hours'\nORDER BY \"Razlika (µg/m³)\" DESC NULLS LAST, hour_utc DESC, p90 IS NULL, pm25 DESC"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "title": "Mesečni proseci po gradu   /   Svi sati sa oba polutanta",
+      "type": "table",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "air"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 10
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "air"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "\nSELECT to_char(period,'YYYY-MM') AS \"Mesec\", city AS \"Grad\",\n round(pm10::numeric,1) AS \"PM₁₀ (µg/m³)\", round(pm25::numeric,1) AS \"PM₂.₅ (µg/m³)\",\n round(temperature::numeric,1) AS \"Temperatura (°C)\", round(wind::numeric,1) AS \"Vetar (m/s)\",\n round((pm25 - lag(pm25) OVER (PARTITION BY city ORDER BY period))::numeric,1) AS \"Promena PM₂.₅\", hours AS \"Broj sati\"\nFROM monthly ORDER BY period DESC, city"
+        }
+      ]
+    }
+  ]
+}

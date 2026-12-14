@@ -1,0 +1,7 @@
+<configuration>
+  <property><name>dfs.namenode.name.dir</name><value>file:///dfs/name</value></property>
+  <property><name>dfs.datanode.data.dir</name><value>file:///dfs/data</value></property>
+  <property><name>dfs.replication</name><value>1</value></property>
+  <property><name>dfs.webhdfs.enabled</name><value>true</value></property>
+  <property><name>dfs.blocksize</name><value>33554432</value></property>
+</configuration>

@@ -1,0 +1,6 @@
+*
+!config/
+!scripts/
+scripts/__pycache__/
+!dags/
+dags/__pycache__/
