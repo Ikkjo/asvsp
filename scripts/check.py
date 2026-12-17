@@ -22,7 +22,7 @@ def check_batch(*, regression):
         summary["fileCount"] == 401 and summary["length"] > 300_000_000,
         f"EEA: {summary['fileCount']} files, {summary['length']} bytes",
     )
-    power = request("GET", "raw/power", "GETCONTENTSUMMARY").json()["ContentSummary"]
+    power = request("GET", "raw/power-v2", "GETCONTENTSUMMARY").json()["ContentSummary"]
     check(power["fileCount"] == 6, "NASA POWER: six UTC series")
     for path in [
         "curated/comparison",

@@ -1,4 +1,4 @@
-Sesije projektovanja arhitekture
+Sesija projektovanja arhitekture
 Analiza i praćenje kvaliteta vazduha u Srbiji i Austriji
 Ilija Kalinić, E9 7/2023
 
@@ -26,7 +26,7 @@ Da li svi izvori imaju istu strukturu?
 Evropska agencija za životnu sredinu (EEA) objavljuje merenja u tabelama u formatu Parquet. NASA POWER vraća vremenske podatke po satu, a Sensor.Community listu vrednosti po senzoru u formatu JSON. Čuvamo izvorne podatke kako bismo mogli da promenimo način njihove obrade.
 
 Koliko istorijskih podataka treba čuvati?
-Arhiva merenja PM₁₀ i PM₂.₅ za Srbiju i Austriju ima 401 datoteku, 19 963 427 redova i 341,6 MB. Srbija daje oko 12 MB. Podaci NASA POWER za šest gradova zauzimaju još oko 7,7 MB. Dodatni prostor je potreban za očišćena merenja i rezultate.
+Arhiva merenja PM₁₀ i PM₂.₅ za Srbiju i Austriju ima 401 datoteku, 19 963 427 redova i 341,6 MB. Srbija daje oko 12 MB. Šest vremenskih veličina za šest gradova iz NASA POWER zauzima još 11,7 MB. Dodatni prostor je potreban za očišćena merenja i rezultate.
 
 Da li podaci pristižu u toku rada?
 Svakog minuta čitamo merenja iz obe zemlje za prethodnih pet minuta. Po ID-ju izdvajamo nova merenja i šaljemo ih u grupama na 20 sekundi dok ih ima. U noćnom uzorku medijana razmaka između merenja čestica na istoj lokaciji bila je 146 sekundi.
@@ -68,7 +68,7 @@ Koja ograničenja važe za pristup i čuvanje podataka?
 Koristimo javne podatke. Približne koordinate služe za povezivanje lokacije sa gradom. U pregledu su dovoljni zemlja, grad i oznaka lokacije. Administratorski pristup je namenjen samo lokalnoj demonstraciji na ličnom računaru.
 
 Da li je potrebno usaglasiti oznake iz različitih izvora?
-Da. Oznaka mernog mesta EEA odnosi se na određeni polutant. Građanski senzori imaju svoje oznake. Vodimo popis mernih mesta po gradovima i tabelu koordinata gradova. Vreme prevodimo u UTC pre spajanja. Za mesec i sat u danu koristimo lokalno vreme.
+Da. Za šest od 401 mernog mesta EEA imamo oznaku stanice, tip područja i nadmorsku visinu. Ostala merenja zadržavamo bez tih podataka. Građanski senzori imaju svoje oznake. Vodimo popis mernih mesta po gradovima i tabelu koordinata gradova. Vreme prevodimo u UTC pre spajanja. Za mesec i sat u danu koristimo lokalno vreme.
 
 Šta najviše otežava pouzdanu i brzu obradu?
 Nedostaju pojedina merenja, senzori imaju različite razmake između očitavanja, a male datoteke se gomilaju. Zato proveravamo pokrivenost svakog perioda i čuvamo više merenja u jednoj datoteci. Za duži rad trebalo bi objediniti datoteke po danima.
@@ -88,7 +88,7 @@ Zašto preuzimanje, računanje i provera imaju određen redosled?
 Arhiva ima više stotina datoteka, a preuzimanje može da se prekine. Python proverava format i preuzima datoteke koje nedostaju. Apache Airflow prvo pokreće učitavanje, zatim obradu u Sparku i na kraju proveru rezultata. Beleži ishod i jednom ponavlja neuspešan korak. Obrada prvih očitavanja čeka da provera potvrdi da postoji istorijski profil.
 
 Kako se porede gradovi pri sličnim vremenskim uslovima?
-Analitičaru trebaju podaci iz oba grada za iste sate. Spark SQL paralelno obrađuje delove arhive, za svaki polutant računa medijanu po gradu i satu i pridružuje podatke NASA POWER o temperaturi, vetru, vlažnosti i padavinama.
+Analitičaru trebaju podaci iz oba grada za iste sate. Spark SQL paralelno obrađuje delove arhive, za svaki polutant računa medijanu po gradu i satu i pridružuje podatke NASA POWER o temperaturi, vlažnosti, brzini i smeru vetra, padavinama i pritisku.
 Za mesečnu razliku biramo sate sa oba polutanta u oba grada. Temperatura sme da se razlikuje do 2 °C, a brzina vetra do 1 m/s. Tražimo najmanje 24 uparena sata u mesecu. U januaru 2024. Beograd i Beč imali su 102 takva sata. Prosečna koncentracija PM₂.₅ u Beogradu bila je za 22,87 µg/m³ viša.
 ---
 Kako sprečavamo da isto očitavanje brojimo više puta?

@@ -47,7 +47,7 @@ def eea(row):
     return fetch(row["url"], CACHE / "eea" / row["country"] / row["url"].split("/")[-1])
 
 
-PARAMETERS = ("T2M", "RH2M", "WS10M", "PRECTOTCORR")
+PARAMETERS = ("T2M", "RH2M", "WS10M", "PRECTOTCORR", "WD10M", "PS")
 START = datetime(2023, 12, 31)
 END = datetime(2025, 12, 31)
 
@@ -82,7 +82,7 @@ def weather(city):
     url = "https://power.larc.nasa.gov/api/temporal/hourly/point?" + urlencode(
         params, safe=","
     )
-    return fetch(url, CACHE / "power" / (city["city"] + ".json"))
+    return fetch(url, CACHE / "power-v2" / (city["city"] + ".json"))
 
 
 def download():

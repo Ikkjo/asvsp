@@ -68,255 +68,102 @@ def arrow(points, color=muted, dash=False):
     c.restoreState()
 
 
-def box(x, y, w, h, title, lines, role, tag=None):
-    color, fill, radius = {
-        "source": (muted, sl, 0),
-        "step": (g, "#EDF7F1", 0),
-        "store": (v, "#F5F0F9", 0),
-        "service": (b, "#EDF4FC", 15),
-        "users": (muted, "#FFFFFF", 7),
-    }[role]
+def box(x, y, w, h, title, lines, role):
+    color, fill, radius = styles[role]
     rect(x, y, w, h, fill, color, radius)
     if role == "store":
         rect(x + 5, y + 5, w - 10, h - 10, None, color)
-    txt(x + 14, y + 26, title, 15 if len(title) >= 16 else 16, color, "B", maxw=w - 26)
+    top = y + (h - 25 * len(lines)) / 2 + 6
+    txt(x + 15, top, title, 16, color, "B", maxw=w - 27)
     for i, line in enumerate(lines):
-        txt(x + 14, y + 50 + i * 19, line, 13.5, ink, maxw=w - 25)
-    if tag:
-        txt(x + 14, y + h - 13, tag, 11.5, color, "B", maxw=w - 23)
+        txt(x + 15, top + 26 + i * 22, line, 14, ink, maxw=w - 26)
+
+
+styles = {
+    "source": (muted, sl, 0),
+    "step": (g, "#EDF7F1", 0),
+    "store": (v, "#F5F0F9", 0),
+    "service": (b, "#EDF4FC", 16),
+    "users": (muted, "#FFFFFF", 7),
+}
 
 
 if __name__ == "__main__":
-    init(
-        "Dijagram_Arhitekture",
-        (1440, 870),
-        "Dijagram arhitekture • Kvalitet vazduha u Srbiji i Austriji",
-    )
-    txt(
-        42,
-        40,
-        "ASVSP    /    KT2                                      ILIJA KALINIĆ     •     E9 7/2023",
-        14,
-        muted,
-        "B",
-    )
-    txt(1398, 40, "DIJAGRAM ARHITEKTURE", 14, muted, "B", "right")
-    txt(
-        42, 85, "Analiza i praćenje kvaliteta vazduha u Srbiji i Austriji", 32, ink, "B"
-    )
-    rect(42, 111, 1356, 54, sl, None, 6)
-    txt(58, 144, "Docker Compose", 16, ink, "B")
-    txt(
-        304,
-        144,
-        "Jedan računar   /   HDFS čuva podatke   /   NameNode vodi popis, DataNode čuva blokove   /   lake-init priprema zone",
-        15,
-        muted,
-    )
-    txt(43, 206, "PAKETNA OBRADA     /     SRBIJA I AUSTRIJA", 15, g, "B")
-    txt(
-        1396, 206, "Analitičar za kvalitet vazduha", 14, g, "B", "right"
-    )
-    for i, (x, w, t, ls, role, tag) in enumerate(
-        [
-            (
-                42,
-                188,
-                "Izvori",
-                ["EEA E1a · Parquet", "NASA POWER · JSON", "MERRA-2 · 6 gradova"],
-                "source",
-                "Spoljni izvori · HTTPS",
-            ),
-            (
-                263,
-                180,
-                "Python",
-                ["Preuzima arhivu", "i proverava format", "ulaznih datoteka."],
-                "step",
-                "Korak · učitavanje",
-            ),
-            (
-                476,
-                173,
-                "Raw",
-                ["Merenja čestica", "i vremenski podaci", "u izvornom obliku."],
-                "store",
-                "Skladište · HDFS",
-            ),
-            (
-                682,
-                188,
-                "Spark SQL",
-                ["Provera kvaliteta,", "prelazak na UTC,", "spoj po gradu i satu."],
-                "step",
-                "Korak · obrada",
-            ),
-            (
-                903,
-                202,
-                "Silver",
-                [
-                    "Validna merenja po zemlji",
-                    "i satni podaci po gradu",
-                    "u formatu Parquet.",
-                ],
-                "store",
-                "Skladište · HDFS",
-            ),
-            (
-                1138,
-                260,
-                "Curated",
-                [
-                    "Mesečne razlike između gradova",
-                    "i istorijski 90. percentil PM₂.₅",
-                    "po gradu, mesecu i satu.",
-                ],
-                "store",
-                "Skladište · HDFS",
-            ),
-        ]
-    ):
-        box(x, 222, w, 130, t, ls, role, tag)
-        if i:
-            arrow([(x - 33, 287), (x, 287)], g)
-    rect(263, 381, 606, 60, "#EDF4FC", b, 15)
-    txt(280, 406, "Servis · Apache Airflow upravlja redosledom obrade", 14, b, "B")
-    txt(
+    title = "Analiza i praćenje kvaliteta vazduha u Srbiji i Austriji"
+    init("Dijagram_Arhitekture", (1440, 870), title)
+    txt(42, 65, title, 32, ink, "B")
+    rect(42, 94, 1356, 1, "#C4D3DA")
+    columns = [(42, 203), (280, 184), (499, 188), (722, 206), (963, 200), (1198, 200)]
+    batch = [
+        ("source", "EEA i NASA POWER", ["Merna mesta i PM", "Vremenski uslovi"]),
+        ("step", "Python", ["Preuzimanje", "Provera formata"]),
+        ("store", "HDFS · Raw", ["Parquet i JSON"]),
+        ("step", "Spark SQL", ["Provera merenja", "Spajanje po gradu i satu"]),
+        ("store", "HDFS · Silver", ["Merna mesta", "Satni podaci po gradu"]),
+        ("store", "HDFS · Curated", ["Izveštaji po mesecu", "Istorijski profil PM₂.₅"]),
+    ]
+    stream = [
+        ("source", "Sensor.Community", ["JSON · poslednjih 5 min"]),
+        (
+            "service",
+            "Python + SQLite",
+            ["Provera ID-ja na 60 s", "Slanje grupa na 20 s"],
+        ),
+        ("service", "Kafka", ["Tema sc.rs-at"]),
+        ("service", "Kafka potrošač", ["Upis u HDFS Raw", "u formatu JSONL"]),
+        ("step", "Spark", ["Structured Streaming", "Poređenje na 60 s"]),
+        ("store", "PostgreSQL", ["Mesečni izveštaji", "Satni rezultati"]),
+    ]
+    for y, heading, row in [
+        (158, "Paketna obrada", batch),
+        (479, "Obrada toka", stream),
+    ]:
+        txt(42, y - 23, heading, 20, ink, "B")
+        for (x, w), (role, name, lines) in zip(columns, row):
+            box(x, y, w, 114, name, lines, role)
+            if x > 42:
+                arrow([(x - 35, y + 57), (x, y + 57)])
+    box(
         280,
-        428,
-        "Preuzimanje podataka   →   izračunavanje izveštaja   →   provera rezultata",
-        13,
-        muted,
-    )
-    for x in [352, 776]:
-        arrow([(x, 381), (x, 352)], muted, True)
-    arrow([(1176, 352), (1176, 423), (1004, 423), (1004, 516)], v)
-    txt(1018, 410, "Istorijski profil", 14, v, "B")
-    txt(1018, 449, "Zemlja, grad, mesec i sat", 13, v)
-    arrow([(1294, 352), (1294, 516)], g)
-    txt(1306, 440, "Razlike", 14, g, "B")
-    txt(42, 498, "OBRADA TOKA     /     SRBIJA I AUSTRIJA", 15, b, "B")
-    for i, (x, w, t, ls, role, tag) in enumerate(
-        [
-            (
-                42,
-                188,
-                "Sensor.Community",
-                ["Srbija i Austrija", "JSON · poslednjih 5 min", "Odgovori se preklapaju."],
-                "source",
-                "Spoljni izvor · HTTPS",
-            ),
-            (
-                263,
-                180,
-                "Python + SQLite",
-                [
-                    "Čita na 60 s. SQLite",
-                    "pamti ID-jeve. Šalje",
-                    "nove grupe na 20 s.",
-                ],
-                "service",
-                "Servis · sakupljač",
-            ),
-            (
-                476,
-                173,
-                "Kafka",
-                ["Čuva poruke 24 sata", "ako upis u jezero", "kasni ili se prekine."],
-                "service",
-                "Servis · tema sc.rs-at",
-            ),
-            (
-                682,
-                188,
-                "Arhiviranje",
-                ["Potrošač upisuje JSONL", "u HDFS Raw i potom", "potvrđuje prijem."],
-                "service",
-                "Servis · potrošač",
-            ),
-            (
-                903,
-                202,
-                "Spark · obrada toka",
-                [
-                    "Čita Raw na 60 s.",
-                    "Grupiše po lokaciji i satu",
-                    "i dodaje istorijski profil.",
-                ],
-                "step",
-                "Korak · obrada toka",
-            ),
-            (
-                1138,
-                260,
-                "PostgreSQL",
-                [
-                    "Mesečni izveštaji i satni rezultati",
-                    "po lokaciji. Ponovljen upis",
-                    "ažurira odgovarajući red.",
-                ],
-                "store",
-                "Baza rezultata",
-            ),
-        ]
-    ):
-        box(x, 516, w, 130, t, ls, role, tag)
-        if i:
-            arrow([(x - 33, 581), (x, 581)], b)
-    arrow([(1268, 646), (1268, 683)], v)
-    box(
-        1138,
-        683,
-        260,
-        100,
-        "Grafana",
-        ["Čita rezultate SQL upitima."],
+        317,
+        648,
+        78,
+        "Apache Airflow",
+        ["Učitavanje   →   obrada   →   provera rezultata"],
         "service",
-        "Servis · kontrolna tabla",
     )
-    arrow([(1138, 733), (1105, 733)], v)
+    for x in (372, 825):
+        arrow([(x, 317), (x, 272)], muted, True)
+    arrow([(1234, 272), (1234, 354), (1063, 354), (1063, 479)])
+    txt(1076, 340, "Istorijski profil", 15, muted)
+    arrow([(1359, 272), (1359, 479)])
+    txt(1254, 402, "Izveštaji", 15, muted)
+    arrow([(1298, 593), (1298, 656)])
+    box(963, 656, 435, 85, "Grafana", ["SQL upiti"], "service")
+    arrow([(963, 698), (928, 698)])
     box(
-        682,
-        683,
-        423,
-        100,
+        499,
+        656,
+        429,
+        85,
         "Korisnici",
-        [
-            "Analitičar poredi gradove pri sličnom vremenu.",
-            "Koordinator bira lokacije za proveru.",
-        ],
+        ["Analitičar kvaliteta vazduha i koordinator monitoringa"],
         "users",
     )
-    txt(43, 693, "Kako se bira lokacija za proveru?", 14, b, "B")
-    txt(
-        43,
-        723,
-        "Satni prosek PM₂.₅ poredimo sa istorijskim 90. percentilom za isti",
-        15,
-        ink,
-    )
-    txt(43, 746, "grad, mesec i sat. Van kruga od 15 km prikazujemo samo merenja.", 15, ink)
-    txt(
-        43,
-        780,
-        "Spark Structured Streaming čuva stanje na HDFS-u radi nastavka posle prekida.",
-        14,
-        muted,
-    )
-    rect(42, 808, 1356, 1, "#C4D3DA")
-    arrow([(44, 837), (88, 837)], muted)
-    txt(102, 842, "Tok podataka", 13, muted)
-    arrow([(268, 837), (312, 837)], muted, True)
-    txt(326, 842, "Pokretanje posla", 13, muted)
-    for x, role, label, color, fill in [
-        (524, "source", "Spoljni izvor", muted, sl),
-        (712, "service", "Servis", b, "#EDF4FC"),
-        (878, "step", "Korak obrade", g, "#EDF7F1"),
-        (1080, "store", "Skladište ili baza podataka", v, "#F5F0F9"),
+    rect(42, 786, 1356, 1, "#C4D3DA")
+    arrow([(44, 825), (88, 825)])
+    txt(102, 830, "Tok podataka", 14, muted)
+    arrow([(260, 825), (304, 825)], muted, True)
+    txt(318, 830, "Pokretanje posla", 14, muted)
+    for x, role, label in [
+        (524, "source", "Spoljni izvor"),
+        (712, "service", "Servis"),
+        (878, "step", "Korak obrade"),
+        (1080, "store", "Skladište ili baza podataka"),
     ]:
-        rect(x, 826, 34, 22, fill, color, 9 if role == "service" else 0)
+        color, fill, radius = styles[role]
+        rect(x, 814, 34, 22, fill, color, min(radius, 9))
         if role == "store":
-            rect(x + 4, 830, 26, 14, None, color)
-        txt(x + 44, 842, label, 13, color, "B")
+            rect(x + 4, 818, 26, 14, None, color)
+        txt(x + 44, 830, label, 14, color, "B")
     c.save()

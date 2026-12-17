@@ -15,7 +15,7 @@ def weather_rows():
     for city in config("cities"):
         name = city["city"]
         r = requests.get(
-            WEB + f"raw/power/{name}.json",
+            WEB + f"raw/power-v2/{name}.json",
             timeout=30,
             params={"op": "OPEN", "user.name": "spark"},
         )
@@ -67,16 +67,33 @@ def city_months(hourly):
     return monthly.withColumn("change_pm25", F.col("pm25") - F.lag("pm25").over(months))
 
 
-def run(spark):
-    mapping = [
-        (
-            r["country"] + "/" + r["url"].split("/")[-1].removesuffix(".parquet"),
-            r["country"],
-            r["city"] or None,
+def station_catalog(spark):
+    metadata = config("stations")
+    stations = {row["samplingpoint"]: row for row in metadata}
+    if len(stations) != len(metadata):
+        raise ValueError("Ambiguous EEA station metadata")
+    mapping = []
+    for row in config("eea"):
+        key = row["country"] + "/" + row["url"].split("/")[-1].removesuffix(".parquet")
+        meta = stations.get(key, {})
+        mapping.append(
+            (
+                key,
+                row["country"],
+                row["city"] or None,
+                meta.get("station"),
+                meta.get("area"),
+                int(meta["altitude_m"]) if meta.get("altitude_m") else None,
+            )
         )
-        for r in config("eea")
-    ]
-    catalog = spark.createDataFrame(mapping, ["Samplingpoint", "country", "city"])
+    return spark.createDataFrame(
+        mapping,
+        "Samplingpoint string, country string, city string, station string, area string, altitude_m int",
+    )
+
+
+def run(spark):
+    catalog = station_catalog(spark)
     points = (
         spark.read.option("recursiveFileLookup", "true")
         .parquet(ROOT + "/raw/eea")
@@ -89,6 +106,9 @@ def run(spark):
             "country",
             "city",
             "Samplingpoint",
+            "station",
+            "area",
+            "altitude_m",
             "Pollutant",
             "Start - INTERVAL 1 HOUR AS utc",
             "cast(Value as double) AS pm",
@@ -111,13 +131,13 @@ def run(spark):
     )
     weather = spark.createDataFrame(
         spark.sparkContext.parallelize(list(weather_rows()), 12),
-        "city string, utc timestamp, temperature double, humidity double, wind double, rain double",
+        "city string, utc timestamp, temperature double, humidity double, wind double, rain double, wind_direction_deg double, pressure_kpa double",
     )
     hourly = cities.join(weather, ["city", "utc"], "left")
     hourly.write.mode("overwrite").partitionBy("city").parquet(ROOT + "/silver/hourly")
     hourly = spark.read.parquet(ROOT + "/silver/hourly")
     if hourly.where(
-        "temperature IS NULL OR humidity IS NULL OR wind IS NULL OR rain IS NULL"
+        "temperature IS NULL OR humidity IS NULL OR wind IS NULL OR rain IS NULL OR wind_direction_deg IS NULL OR pressure_kpa IS NULL"
     ).take(1):
         raise ValueError("An EEA city-hour had no matching NASA POWER weather")
     reference = (

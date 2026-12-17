@@ -54,12 +54,13 @@ Portovi su vezani za lokalni računar. Airflow daje lokalnim korisnicima adminis
 ## Izvori i tok podataka
 
 1. [EEA E1a](https://www.eea.europa.eu/en/datahub/datahubitem-view/778ef9f5-6293-4846-badd-56a29c70880d) obuhvata 401 Parquet datoteku, 341 567 981 bajt i 19 963 427 redova. [Popis](config/eea.csv) sadrži izvorne adrese i obim pri proveri. Cela arhiva ulazi u Raw. Samo redovi za odabrane gradove imaju vrednost u koloni `city`. Vreme satnih merenja je [stalni UTC+1](https://eeadmz1-downloads-webapp.azurewebsites.net/).
-2. [NASA POWER](https://power.larc.nasa.gov/docs/services/api/temporal/hourly/) daje satne procene iz [reanalize MERRA-2](https://power.larc.nasa.gov/docs/methodology/data/sources_meteorology/) za [šest gradova](config/cities.csv). Preuzimamo `T2M`, `RH2M`, `WS10M` i `PRECTOTCORR` u UTC od 31.12.2023. do 31.12.2025. Uparujemo po gradu i UTC satu, pa za izveštaje koristimo 2024. i 2025. po lokalnom vremenu.
+   Za šest mernih mesta [izvod metapodataka](config/stations.csv) sadrži šifru stanice, tip područja i nadmorsku visinu. Ostala merenja ostaju u skupu.
+2. [NASA POWER](https://power.larc.nasa.gov/docs/services/api/temporal/hourly/) daje satne procene iz [reanalize MERRA-2](https://power.larc.nasa.gov/docs/methodology/data/sources_meteorology/) za [šest gradova](config/cities.csv). Preuzimamo `T2M`, `RH2M`, `WS10M`, `PRECTOTCORR`, `WD10M` i `PS` u UTC od 31.12.2023. do 31.12.2025. Uparujemo po gradu i UTC satu, pa za izveštaje koristimo 2024. i 2025. po lokalnom vremenu.
 3. [Sensor.Community za Srbiju i Austriju](https://data.sensor.community/airrohr/v1/filter/country=RS,AT) vraća JSON. Sakupljač svakog minuta preuzima podatke, pamti ID-jeve u SQLite-u i šalje grupe novih merenja na 20 s u Kafka temu `sc.rs-at`. Potrošač arhivira poruke u HDFS. [Opis API-ja](https://github.com/opendata-stuttgart/meta/wiki/EN-APIs) i [licenca sadržaja](https://opendatacommons.org/licenses/dbcl/1-0/). Ranija skripta `collect_sensor_community.py` služi za nezavisno snimanje uzorka obe zemlje.
 
 | Putanja ili tabela | Sadržaj |
 | --- | --- |
-| `/air/raw/{eea,power,sensors}` | Izvorni Parquet, JSON i JSONL |
+| `/air/raw/{eea,power-v2,sensors}` | Izvorni Parquet, JSON i JSONL |
 | `/air/silver/points` | Validna verifikovana satna merenja po zemlji |
 | `/air/silver/hourly` | Merenja i vremenske prilike po gradu i satu |
 | `/air/curated/{comparison,monthly,reference}` | Mesečni rezultati i istorijski P90 |

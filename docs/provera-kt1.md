@@ -93,3 +93,9 @@ Za drugu kontrolnu tačku zadržao bih postojeće komponente. Za završnu odbran
 Dana 17. decembra 2026. od 20.28 do 20.31 po lokalnom vremenu proverili smo [zajednički izvor za Srbiju i Austriju](https://data.sensor.community/airrohr/v1/filter/country=RS,AT) u razmacima od približno 30 sekundi. Prvi odgovor sadržao je 1 543 različita ID-ja. U narednih sedam odgovora redom smo našli 279, 0, 323, 0, 262, 0 i 336 do tada neviđenih ID-jeva. Brojevi obuhvataju sve vrste senzora. Kratak uzorak pokazuje preklapanje odgovora i ne garantuje učestalost budućih merenja.
 
 Pet minuta je period koji odgovor pokriva. Sakupljač jednom u minutu proverava izvor. SQLite pamti ID-jeve, a sakupljač raspoređuje nove zapise u najviše tri grupe i pokušava slanje na svakih 20 sekundi. Ako nema novih zapisa, nema ni poruke. Čuvamo vreme merenja koje je poslao senzor. Razmak između slanja grupa ne određuje koliko često pojedinačan senzor meri.
+
+## Da li u analizu uključiti polen?
+
+U [objedinjenim podacima SEPA](https://data.gov.rs/sr/datasets/polen-objedinjeni-podatsi-od-2016-godine/) za 2024. i 2025. ambrozija je zabeležena tokom 287 različitih datuma u Beogradu i 192 u Nišu. Brojimo datum ako bar jedna lokacija ima zapis za ambroziju, uključujući izmerenu nulu. Za Novi Sad nema podataka u ovom izvodu. Pokrivenost neujednačenih sezona ograničava poređenje.
+
+Moguće dodatno pitanje za analitičara je da li se u istom gradu i mesecu češće javljaju visoke dnevne vrednosti PM₂.₅ kada je koncentracija polena ambrozije visoka. Za svaki grad i datum prvo bismo sveli lokacije na jednu medijanu polena i izračunali dnevni prosek PM₂.₅ iz najmanje 18 sati. Zatim bismo spojili podatke po gradu i datumu, uz proveru broja dana u obe grupe. Izostanak zapisa nije nulta koncentracija. Na osnovu ovoga ne možemo da zaključimo koliko je ljudi imalo simptome. Polen ostaje van obima projekta.
