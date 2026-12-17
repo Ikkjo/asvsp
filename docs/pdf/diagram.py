@@ -68,8 +68,17 @@ def arrow(points, color=muted, dash=False):
     c.restoreState()
 
 
-def box(x, y, w, h, title, lines, color, fill="#FFFFFF", tag=None):
-    rect(x, y, w, h, fill, color, 7)
+def box(x, y, w, h, title, lines, role, tag=None):
+    color, fill, radius = {
+        "source": (muted, sl, 0),
+        "step": (g, "#EDF7F1", 0),
+        "store": (v, "#F5F0F9", 0),
+        "service": (b, "#EDF4FC", 15),
+        "users": (muted, "#FFFFFF", 7),
+    }[role]
+    rect(x, y, w, h, fill, color, radius)
+    if role == "store":
+        rect(x + 5, y + 5, w - 10, h - 10, None, color)
     txt(x + 14, y + 26, title, 15 if len(title) >= 16 else 16, color, "B", maxw=w - 26)
     for i, line in enumerate(lines):
         txt(x + 14, y + 50 + i * 19, line, 13.5, ink, maxw=w - 25)
@@ -108,42 +117,39 @@ if __name__ == "__main__":
     txt(
         1396, 206, "Analitičar za kvalitet vazduha", 14, g, "B", "right"
     )
-    G = "#EDF7F1"
-    B = "#EDF4FC"
-    V = "#F5F0F9"
-    for i, (x, w, t, ls, tag, fill) in enumerate(
+    for i, (x, w, t, ls, role, tag) in enumerate(
         [
             (
                 42,
                 188,
                 "Izvori",
                 ["EEA E1a · Parquet", "NASA POWER · JSON", "MERRA-2 · 6 gradova"],
-                "HTTPS",
-                None,
+                "source",
+                "Spoljni izvori · HTTPS",
             ),
             (
                 263,
                 180,
                 "Python",
                 ["Preuzima arhivu", "i proverava format", "ulaznih datoteka."],
-                "Učitavanje",
-                None,
+                "step",
+                "Korak · učitavanje",
             ),
             (
                 476,
                 173,
                 "Raw",
                 ["Merenja čestica", "i vremenski podaci", "u izvornom obliku."],
-                "HDFS",
-                G,
+                "store",
+                "Skladište · HDFS",
             ),
             (
                 682,
                 188,
                 "Spark SQL",
                 ["Provera kvaliteta,", "prelazak na UTC,", "spoj po gradu i satu."],
-                "Obrada",
-                None,
+                "step",
+                "Korak · obrada",
             ),
             (
                 903,
@@ -154,8 +160,8 @@ if __name__ == "__main__":
                     "i satni podaci po gradu",
                     "u formatu Parquet.",
                 ],
-                "HDFS",
-                G,
+                "store",
+                "Skladište · HDFS",
             ),
             (
                 1138,
@@ -166,16 +172,16 @@ if __name__ == "__main__":
                     "i istorijski 90. percentil PM₂.₅",
                     "po gradu, mesecu i satu.",
                 ],
-                "Spark SQL → HDFS",
-                G,
+                "store",
+                "Skladište · HDFS",
             ),
         ]
     ):
-        box(x, 222, w, 130, t, ls, g, fill or "#FFFFFF", tag)
+        box(x, 222, w, 130, t, ls, role, tag)
         if i:
             arrow([(x - 33, 287), (x, 287)], g)
-    rect(263, 381, 606, 60, sl, None, 6)
-    txt(280, 406, "Apache Airflow upravlja redosledom obrade", 14, ink, "B")
+    rect(263, 381, 606, 60, "#EDF4FC", b, 15)
+    txt(280, 406, "Servis · Apache Airflow upravlja redosledom obrade", 14, b, "B")
     txt(
         280,
         428,
@@ -191,43 +197,43 @@ if __name__ == "__main__":
     arrow([(1294, 352), (1294, 516)], g)
     txt(1306, 440, "Razlike", 14, g, "B")
     txt(42, 498, "OBRADA TOKA     /     SRBIJA I AUSTRIJA", 15, b, "B")
-    for i, (x, w, t, ls, tag, fill) in enumerate(
+    for i, (x, w, t, ls, role, tag) in enumerate(
         [
             (
                 42,
                 188,
                 "Sensor.Community",
-                ["Srbija i Austrija", "JSON sa očitavanjima", "sa različitih senzora."],
-                "HTTPS",
-                None,
+                ["Srbija i Austrija", "JSON · poslednjih 5 min", "Odgovori se preklapaju."],
+                "source",
+                "Spoljni izvor · HTTPS",
             ),
             (
                 263,
                 180,
                 "Python + SQLite",
                 [
-                    "Čita na 60 s. Pamti",
-                    "ID-jeve i šalje grupe",
-                    "novih zapisa na 20 s.",
+                    "Čita na 60 s. SQLite",
+                    "pamti ID-jeve. Šalje",
+                    "nove grupe na 20 s.",
                 ],
-                "Sakupljač",
-                None,
+                "service",
+                "Servis · sakupljač",
             ),
             (
                 476,
                 173,
                 "Kafka",
                 ["Čuva poruke 24 sata", "ako upis u jezero", "kasni ili se prekine."],
-                "Tema sc.rs-at",
-                None,
+                "service",
+                "Servis · tema sc.rs-at",
             ),
             (
                 682,
                 188,
                 "Arhiviranje",
-                ["Potrošač upisuje JSONL", "u Raw i tek potom", "potvrđuje prijem."],
-                "JSONL → HDFS",
-                B,
+                ["Potrošač upisuje JSONL", "u HDFS Raw i potom", "potvrđuje prijem."],
+                "service",
+                "Servis · potrošač",
             ),
             (
                 903,
@@ -238,8 +244,8 @@ if __name__ == "__main__":
                     "Grupiše po lokaciji i satu",
                     "i dodaje istorijski profil.",
                 ],
-                "Obrada toka",
-                None,
+                "step",
+                "Korak · obrada toka",
             ),
             (
                 1138,
@@ -250,12 +256,12 @@ if __name__ == "__main__":
                     "po lokaciji. Ponovljen upis",
                     "ažurira odgovarajući red.",
                 ],
+                "store",
                 "Baza rezultata",
-                V,
             ),
         ]
     ):
-        box(x, 516, w, 130, t, ls, b if i != 5 else v, fill or "#FFFFFF", tag)
+        box(x, 516, w, 130, t, ls, role, tag)
         if i:
             arrow([(x - 33, 581), (x, 581)], b)
     arrow([(1268, 646), (1268, 683)], v)
@@ -266,9 +272,8 @@ if __name__ == "__main__":
         100,
         "Grafana",
         ["Čita rezultate SQL upitima."],
-        "#69438C",
-        V,
-        "Kontrolna tabla",
+        "service",
+        "Servis · kontrolna tabla",
     )
     arrow([(1138, 733), (1105, 733)], v)
     box(
@@ -281,7 +286,7 @@ if __name__ == "__main__":
             "Analitičar poredi gradove pri sličnom vremenu.",
             "Koordinator bira lokacije za proveru.",
         ],
-        v,
+        "users",
     )
     txt(43, 693, "Kako se bira lokacija za proveru?", 14, b, "B")
     txt(
@@ -304,13 +309,14 @@ if __name__ == "__main__":
     txt(102, 842, "Tok podataka", 13, muted)
     arrow([(268, 837), (312, 837)], muted, True)
     txt(326, 842, "Pokretanje posla", 13, muted)
-    txt(
-        1398,
-        842,
-        "Za poređenje gradova biramo sate sa sličnom temperaturom i brzinom vetra.",
-        13,
-        muted,
-        "B",
-        "right",
-    )
+    for x, role, label, color, fill in [
+        (524, "source", "Spoljni izvor", muted, sl),
+        (712, "service", "Servis", b, "#EDF4FC"),
+        (878, "step", "Korak obrade", g, "#EDF7F1"),
+        (1080, "store", "Skladište ili baza podataka", v, "#F5F0F9"),
+    ]:
+        rect(x, 826, 34, 22, fill, color, 9 if role == "service" else 0)
+        if role == "store":
+            rect(x + 4, 830, 26, 14, None, color)
+        txt(x + 44, 842, label, 13, color, "B")
     c.save()

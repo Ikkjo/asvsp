@@ -29,7 +29,7 @@ Koliko istorijskih podataka treba čuvati?
 Arhiva merenja PM₁₀ i PM₂.₅ za Srbiju i Austriju ima 401 datoteku, 19 963 427 redova i 341,6 MB. Srbija daje oko 12 MB. Podaci NASA POWER za šest gradova zauzimaju još oko 7,7 MB. Dodatni prostor je potreban za očišćena merenja i rezultate.
 
 Da li podaci pristižu u toku rada?
-Svakog minuta preuzimamo očitavanja iz obe zemlje. Nova merenja šaljemo u grupama na 20 sekundi dok ih ima. U noćnom uzorku medijana razmaka između merenja čestica na istoj lokaciji bila je 146 sekundi. Zato za poređenje lokacija koristimo duže vremenske prozore.
+Svakog minuta čitamo merenja iz obe zemlje za prethodnih pet minuta. Po ID-ju izdvajamo nova merenja i šaljemo ih u grupama na 20 sekundi dok ih ima. U noćnom uzorku medijana razmaka između merenja čestica na istoj lokaciji bila je 146 sekundi.
 
 Koliko podataka se uvozi dnevno?
 Od 29. do 30. novembra 2026. za 12 sati i 41 minut zabeleženo je 85 877 očitavanja iz Srbije i 129 129 iz Austrije. Uzorak zauzima 103,6 MB. Pri istom tempu treba oko 196 MB dnevno, odnosno 1,37 GB nedeljno pre kopija i rezultata.
