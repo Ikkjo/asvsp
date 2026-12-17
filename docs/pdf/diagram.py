@@ -96,17 +96,17 @@ if __name__ == "__main__":
         42, 85, "Analiza i praćenje kvaliteta vazduha u Srbiji i Austriji", 32, ink, "B"
     )
     rect(42, 111, 1356, 54, sl, None, 6)
-    txt(58, 144, "D1   Docker Compose", 16, ink, "B")
+    txt(58, 144, "Docker Compose", 16, ink, "B")
     txt(
         304,
         144,
-        "Jedan računar   /   D2   Jezero podataka na HDFS-u   /   NameNode i DataNode   /   lake-init priprema zone",
+        "Jedan računar   /   HDFS čuva podatke   /   NameNode vodi popis, DataNode čuva blokove   /   lake-init priprema zone",
         15,
         muted,
     )
     txt(43, 206, "PAKETNA OBRADA     /     SRBIJA I AUSTRIJA", 15, g, "B")
     txt(
-        1396, 206, "B01–B10    •    Analitičar za kvalitet vazduha", 14, g, "B", "right"
+        1396, 206, "Analitičar za kvalitet vazduha", 14, g, "B", "right"
     )
     G = "#EDF7F1"
     B = "#EDF4FC"
@@ -118,7 +118,7 @@ if __name__ == "__main__":
                 188,
                 "Izvori",
                 ["EEA E1a · Parquet", "NASA POWER · JSON", "MERRA-2 · 6 gradova"],
-                "D3   HTTPS",
+                "HTTPS",
                 None,
             ),
             (
@@ -126,7 +126,7 @@ if __name__ == "__main__":
                 180,
                 "Python",
                 ["Preuzima arhivu", "i proverava format", "ulaznih datoteka."],
-                "D3   batch",
+                "Učitavanje",
                 None,
             ),
             (
@@ -134,7 +134,7 @@ if __name__ == "__main__":
                 173,
                 "Raw",
                 ["Merenja čestica", "i vremenski podaci", "u izvornom obliku."],
-                "D2   HDFS",
+                "HDFS",
                 G,
             ),
             (
@@ -142,7 +142,7 @@ if __name__ == "__main__":
                 188,
                 "Spark SQL",
                 ["Provera kvaliteta,", "prelazak na UTC,", "spoj po gradu i satu."],
-                "D4   batch",
+                "Obrada",
                 None,
             ),
             (
@@ -154,7 +154,7 @@ if __name__ == "__main__":
                     "i satni podaci po gradu",
                     "u formatu Parquet.",
                 ],
-                "D2   HDFS",
+                "HDFS",
                 G,
             ),
             (
@@ -162,11 +162,11 @@ if __name__ == "__main__":
                 260,
                 "Curated",
                 [
-                    "B01 za parove gradova i P90",
-                    "za grad, mesec i lokalni sat.",
-                    "Spark čita podatke iz zone Silver.",
+                    "Mesečne razlike između gradova",
+                    "i istorijski 90. percentil PM₂.₅",
+                    "po gradu, mesecu i satu.",
                 ],
-                "D4   Spark SQL → HDFS",
+                "Spark SQL → HDFS",
                 G,
             ),
         ]
@@ -175,21 +175,21 @@ if __name__ == "__main__":
         if i:
             arrow([(x - 33, 287), (x, 287)], g)
     rect(263, 381, 606, 60, sl, None, 6)
-    txt(280, 406, "D3   Apache Airflow   /   DAG air_quality", 14, ink, "B")
+    txt(280, 406, "Apache Airflow upravlja redosledom obrade", 14, ink, "B")
     txt(
         280,
         428,
-        "ingest_raw   →   build_reports   →   verify_reports   /   provera pre spajanja",
+        "Preuzimanje podataka   →   izračunavanje izveštaja   →   provera rezultata",
         13,
         muted,
     )
     for x in [352, 776]:
         arrow([(x, 381), (x, 352)], muted, True)
     arrow([(1176, 352), (1176, 423), (1004, 423), (1004, 516)], v)
-    txt(1018, 410, "D7   Profil PM₂.₅", 14, v, "B")
+    txt(1018, 410, "Istorijski profil", 14, v, "B")
     txt(1018, 449, "Zemlja, grad, mesec i sat", 13, v)
     arrow([(1294, 352), (1294, 516)], g)
-    txt(1306, 440, "B01", 14, g, "B")
+    txt(1306, 440, "Razlike", 14, g, "B")
     txt(42, 498, "OBRADA TOKA     /     SRBIJA I AUSTRIJA", 15, b, "B")
     for i, (x, w, t, ls, tag, fill) in enumerate(
         [
@@ -197,8 +197,8 @@ if __name__ == "__main__":
                 42,
                 188,
                 "Sensor.Community",
-                ["API za RS i AT", "JSON sa očitavanjima", "sa različitih senzora."],
-                "D5   HTTPS",
+                ["Srbija i Austrija", "JSON sa očitavanjima", "sa različitih senzora."],
+                "HTTPS",
                 None,
             ),
             (
@@ -210,15 +210,15 @@ if __name__ == "__main__":
                     "ID-jeve i šalje grupe",
                     "novih zapisa na 20 s.",
                 ],
-                "D5   producer",
+                "Sakupljač",
                 None,
             ),
             (
                 476,
                 173,
                 "Kafka",
-                ["Jedan broker,", "tema sc.rs-at. Čuva", "poruke 24 sata."],
-                "D6   kafka",
+                ["Čuva poruke 24 sata", "ako upis u jezero", "kasni ili se prekine."],
+                "Tema sc.rs-at",
                 None,
             ),
             (
@@ -226,7 +226,7 @@ if __name__ == "__main__":
                 188,
                 "Arhiviranje",
                 ["Potrošač upisuje JSONL", "u Raw i tek potom", "potvrđuje prijem."],
-                "D6   archive → HDFS",
+                "JSONL → HDFS",
                 B,
             ),
             (
@@ -236,9 +236,9 @@ if __name__ == "__main__":
                 [
                     "Čita Raw na 60 s.",
                     "Grupiše po lokaciji i satu",
-                    "i pridružuje profil P90.",
+                    "i dodaje istorijski profil.",
                 ],
-                "D7   stream",
+                "Obrada toka",
                 None,
             ),
             (
@@ -250,7 +250,7 @@ if __name__ == "__main__":
                     "po lokaciji. Ponovljen upis",
                     "ažurira odgovarajući red.",
                 ],
-                "D8   db",
+                "Baza rezultata",
                 V,
             ),
         ]
@@ -268,7 +268,7 @@ if __name__ == "__main__":
         ["Čita rezultate SQL upitima."],
         "#69438C",
         V,
-        "D9   grafana",
+        "Kontrolna tabla",
     )
     arrow([(1138, 733), (1105, 733)], v)
     box(
@@ -278,24 +278,24 @@ if __name__ == "__main__":
         100,
         "Korisnici",
         [
-            "Analitičar prati mesečne razlike po gradovima.",
-            "Koordinator proverava lokacije u obe zemlje.",
+            "Analitičar poredi gradove pri sličnom vremenu.",
+            "Koordinator bira lokacije za proveru.",
         ],
         v,
     )
-    txt(43, 693, "R01–R05    •    Koordinator monitoringa", 14, b, "B")
+    txt(43, 693, "Kako se bira lokacija za proveru?", 14, b, "B")
     txt(
         43,
         723,
-        "R01 i R03 koriste istorijski profil. Lokacija izvan šest odabranih",
+        "Satni prosek PM₂.₅ poredimo sa istorijskim 90. percentilom za isti",
         15,
         ink,
     )
-    txt(43, 746, "gradskih područja ostaje u prikazu bez poređenja sa P90.", 15, ink)
+    txt(43, 746, "grad, mesec i sat. Van kruga od 15 km prikazujemo samo merenja.", 15, ink)
     txt(
         43,
         780,
-        "D7   Spark Structured Streaming čuva stanje na HDFS-u u /air/state.",
+        "Spark Structured Streaming čuva stanje na HDFS-u radi nastavka posle prekida.",
         14,
         muted,
     )
@@ -307,7 +307,7 @@ if __name__ == "__main__":
     txt(
         1398,
         842,
-        "D1–D9 upućuju na obrazloženja u dokumentu Sesije_Projektovanja.pdf.",
+        "Za poređenje gradova biramo sate sa sličnom temperaturom i brzinom vetra.",
         13,
         muted,
         "B",

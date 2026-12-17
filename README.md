@@ -8,8 +8,9 @@ Analitičar poredi koncentracije PM₁₀ i PM₂.₅ u Srbiji i Austriji. Koord
 
 - [Dorađena prezentacija KT1](predaja/Prezentacija_KT1.pdf)
 - [Dijagram arhitekture](predaja/Dijagram_Arhitekture.pdf)
-- [Upitnik i obrazloženja D1 do D9](predaja/Sesije_Projektovanja.pdf)
+- [Upitnik i obrazloženja arhitektonskih odluka](predaja/Sesije_Projektovanja.pdf)
 - [Priprema za odbranu](docs/odbrana.md) i [pravila za 15 analiza](docs/analize.md)
+- [Provera svih 15 pitanja sa primerima iz arhive i noćnog uzorka](docs/provera-kt1.md)
 
 ## Pokretanje
 
@@ -73,7 +74,7 @@ Za R01 pratimo spoljne senzore u obe zemlje. Referenca je istorijski P90 za zeml
 
 ## Izmena materijala
 
-[Prezentacija u Google Slides](https://docs.google.com/presentation/d/1flD-K23appZZijnZhMamphwJinbZRK5DPt6Tsi9pE0E/edit) izvozi se u `predaja/Prezentacija_KT1.pdf`. Za preostala dva dokumenta potrebni su DejaVu Sans i ReportLab. Iz korena projekta pokrenuti sledeće komande.
+[Prezentacija u Google Slides](https://docs.google.com/presentation/d/1flD-K23appZZijnZhMamphwJinbZRK5DPt6Tsi9pE0E/edit) izvozi se u `predaja/Prezentacija_KT1.pdf`. [Upitnik u Google dokumentima](https://docs.google.com/document/d/1KWYQZDsqozxO1ysGF9PTI0IxXbDnwFsUPR2EdYHwZx4/edit) i [dijagram u Google Slides](https://docs.google.com/presentation/d/1mcd6STb2R0juD9sAFZaWooBfEFOMhF_xxGG34CvDPUs/edit) mogu se izvesti direktno u PDF. Lokalne kopije nastaju iz [teksta upitnika](docs/pdf/sesije.txt) i skripte za dijagram uz DejaVu Sans i ReportLab. Izmene na Google disku ne prenose se automatski u repozitorijum. Iz korena projekta pokrenuti sledeće komande.
 
 ```bash
 uv run --with reportlab python docs/pdf/diagram.py
