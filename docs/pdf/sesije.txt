@@ -2,37 +2,37 @@ Sesija projektovanja arhitekture
 Analiza i praćenje kvaliteta vazduha u Srbiji i Austriji
 Ilija Kalinić, E9 7/2023
 
-Pitanja prate upitnik sa predavanja „Uvod u ASVSP“ (slajdovi 111–114). U dodatku su obrazložene odluke sa dijagrama prema zadatku sa slajda 116. Budžet i očekivani broj korisnika procenjeni su za potrebe studentskog projekta.
+Pitanja prate upitnik sa predavanja „Uvod u ASVSP“ (slajdovi 111–114). U dodatku je objašnjeno kako su odgovori uticali na izbor arhitekture (slajd 116). Budžet i očekivani broj korisnika procenjeni su za potrebe studentskog projekta.
 
 Da li je potreban rad u oblaku?
-Ne. Docker Compose pokreće sistem na jednom računaru. Internet je potreban za preuzimanje podataka i praćenje senzora. Arhiva se može ponovo obraditi lokalno.
+Ne. Sistem treba da radi na jednom računaru, bez dodatnih troškova zakupa infrastrukture. Pristup internetu potreban je za preuzimanje novih podataka.
 
 Da li je sistem nov ili se postojeći sistem prenosi na drugu platformu?
-Sistem je nov. Postojeći popis datoteka služi za automatsko preuzimanje arhive. Ranije snimljen uzorak pomogao mi je da odredim koliko često treba čitati podatke sa senzora.
+Sistem je nov. Postojeće skripte automatski preuzimaju podatke. Na osnovu ranije snimljenog uzorka procenio sam koliko često treba preuzimati nova očitavanja senzora.
 
 Kojim znanjima i veštinama raspolaže osoba koja razvija sistem?
-Projekat radim samostalno. S obzirom na prethodno iskustvo sa Pythonom, SQL-om i Dockerom, za preuzimanje podataka koristim Python, a za paketnu obradu i obradu toka Apache Spark.
+Projekat radim samostalno. Imam iskustva sa Pythonom, SQL-om i Dockerom. Prednost imaju alati koje već poznajem, jer ih mogu brže pripremiti za odbranu.
 
 Koliki je budžet?
-Računam na postojeći računar i besplatne alate. Zbog ograničenih resursa Airflow izvršava po jedan zadatak. Obrada arhive zato može da traje duže.
+Koristim postojeći lični računar i besplatne alate otvorenog koda. Zbog ograničenih resursa prihvatljivo je da obrada arhive traje duže.
 
 Koji je rok i šta treba pripremiti?
-Do 19. decembra 2026. u 7 časova predajem dorađenu prezentaciju, dijagram i upitnik sa obrazloženjima. Ispravnost arhitekture proveravam na primeru mesečnog poređenja gradova i poređenja tekućih merenja sa istorijskim vrednostima.
+Do 19. decembra 2026. u 7 časova treba predati dorađenu prezentaciju sa KT1, dijagram arhitekture i popunjen upitnik sa obrazloženjem odluka. Za proveru arhitekture koristim mesečno poređenje gradova i poređenje novih merenja sa istorijskim vrednostima.
 
 Da li se mogu koristiti alati trećih strana, otvoreni kod i probne verzije?
-Da, koristim alate trećih strana i otvoreni kod. Biram objavljene verzije koje mogu da koristim i posle odbrane. Verzije su navedene u konfiguraciji kontejnera.
+Da. Mogu da koristim alate trećih strana i softver otvorenog koda. Izbegavam probne verzije kako bih sistem mogao da koristim i posle odbrane.
 ---
 U kojim formatima su dostupni podaci?
-Evropska agencija za životnu sredinu (EEA) objavljuje merenja u formatu Parquet. NASA POWER pruža meteorološke podatke za svaki sat u formatu JSON. Sensor.Community vraća ugnježdene JSON zapise sa očitavanjima senzora. Sistem čuva izvorne datoteke u jezeru podataka pre usaglašavanja njihove strukture.
+Evropska agencija za životnu sredinu (EEA) objavljuje merenja u formatu Parquet. NASA POWER pruža meteorološke podatke za svaki sat u formatu JSON. Sensor.Community vraća ugnježdene JSON zapise sa očitavanjima senzora. Izvorne podatke treba sačuvati pre obrade da bi se analiza mogla ponoviti.
 
 Koliko istorijskih podataka treba čuvati?
-Arhiva EEA za Srbiju i Austriju ima 401 datoteku, 19 963 427 redova i 341,6 MB. Od toga je oko 12 MB iz Srbije. Šest meteoroloških veličina za šest gradova zauzima još 11,7 MB. Sistem čuva proverena merenja odvojeno po zemljama, a satne podatke po gradovima.
+Arhiva EEA za Srbiju i Austriju ima 401 datoteku, 19 963 427 redova i 341,6 MB. Od toga je oko 12 MB iz Srbije. Šest meteoroloških veličina za šest gradova zauzima još 11,7 MB. Proverena merenja treba da budu dostupna po zemljama, a satni podaci po gradovima.
 
 Da li podaci pristižu u toku rada?
 Da. Sistem svakog minuta preuzima merenja zabeležena u prethodnih pet minuta u obe zemlje. Na osnovu identifikatora izdvaja nova merenja i šalje ih u grupama, u razmacima od 20 sekundi. U noćnom uzorku medijana razmaka između merenja čestica na istoj lokaciji bila je 146 sekundi.
 
 Koliko podataka se uvozi dnevno?
-Od 29. do 30. novembra 2026. za 12 sati i 41 minut snimljeno je 85 877 očitavanja iz Srbije i 129 129 iz Austrije (103,6 MB). Pri istom tempu za čuvanje novih zapisa treba oko 196 MB dnevno ili 1,37 GB nedeljno, pre kopija i rezultata.
+Od 29. do 30. novembra 2026. za 12 sati i 41 minut snimljeno je 85 877 očitavanja iz Srbije i 129 129 iz Austrije (103,6 MB). Ako se obim podataka ne promeni, za čuvanje novih zapisa biće potrebno oko 196 MB dnevno ili 1,37 GB nedeljno, bez uračunatih kopija i rezultata obrade.
 
 Gde se nalaze izvori podataka?
 Sva tri izvora su dostupna preko interneta. Sistem čuva istorijske podatke lokalno. Na taj način izveštaji se mogu ponovo generisati i kada udaljeni servis nije dostupan.
@@ -41,10 +41,10 @@ Sva tri izvora su dostupna preko interneta. Sistem čuva istorijske podatke loka
 Preuzimanje arhive može da se prekine, a odgovori servisa za senzore se preklapaju. Pri ponovnom preuzimanju sistem preskače već sačuvane datoteke. Duplikate prepoznaje po oznaci merenja. Oznake senzora i lokacije ostaju iste za više različitih merenja.
 ---
 Da li korisnici pristupaju rezultatima putem kontrolne table ili samostalno pišu upite?
-Analitičar priprema mesečni izveštaj, a koordinator monitoringa bira lokacije za proveru tokom smene. Oba korisnika koriste gotove preglede u Grafani. Direktni SQL upiti služe za proveru rezultata.
+Analitičar priprema mesečni izveštaj, a koordinator monitoringa bira lokacije za proveru tokom smene. Oboma su potrebni gotovi pregledi na kontrolnoj tabli. Direktne upite koristim za proveru rezultata.
 
 Koji se podaci obrađuju unapred, a šta korisnik traži tokom rada?
-Spark unapred računa mesečne razlike između gradova i istorijski profil po gradu, mesecu i satu u danu. Obrada toka čita gotov profil. Kada korisnik otvori pregled, Grafana čita rezultate iz baze.
+Analitičaru su potrebna mesečna poređenja gradova. Koordinator želi da vidi koliko trenutne vrednosti odstupaju od uobičajenih za taj grad, mesec i sat. Zato mesečne rezultate i istorijski profil treba izračunati unapred.
 
 Koliko brzo korisnik očekuje rezultat?
 Analitičar može da sačeka završetak paketne obrade. Koordinatoru treba pregled koji se osvežava svakog minuta. Tekući sat je označen kao nepotpun. Nema ugovorenog roka za odziv sistema.
@@ -53,42 +53,42 @@ Da li je potrebno predviđanje ili mašinsko učenje?
 Pitanja se odnose na izmerene koncentracije, trajanje povišenih vrednosti i prekide u merenju. Za to su dovoljni proseci, medijane, percentili, rangiranje i poređenje vremenskih intervala.
 
 Koliko se istovremenih korisnika očekuje?
-Tokom demonstracije očekujem jednog, a najviše dva istovremena korisnika. Za te potrebe dovoljne su jedna baza podataka i jedna kontrolna tabla.
+Tokom demonstracije očekujem jednog korisnika, a najviše dva istovremeno. Za obe uloge dovoljna je jedna kontrolna tabla.
 
 Koja znanja imaju korisnici i šta mogu sami da provere?
-Korisnici poznaju pokazatelje kvaliteta vazduha. Uz rezultat vide period, jedinicu i broj merenja na kojima se zasniva poređenje. Za tumačenje podataka ne moraju da poznaju SQL. Pristup preko kontrolne table omogućava samo čitanje.
+Korisnici poznaju pokazatelje kvaliteta vazduha. Uz rezultat vide period, jedinicu i broj merenja na kojima se zasniva poređenje. Treba da mogu da provere rezultate bez pisanja upita. Dovoljan im je pristup samo za čitanje.
 ---
 Koji su zahtevi u pogledu dostupnosti sistema i oporavka nakon prekida rada?
 Vreme potrebno za oporavak sistema i prihvatljiv obim gubitka podataka nisu unapred definisani. Ulazne datoteke, stanje obrade i neposlata merenja ostaju na disku. Posle ponovnog pokretanja obrada se nastavlja od sačuvanog stanja. Kvar jedinog diska može dovesti do gubitka podataka.
 
 Da li sistem mora da radi neprekidno?
-Za odbranu je dovoljno da sistem radi tokom demonstracije. Ako prekid traje duže od pet minuta, pojedina merenja mogu biti trajno izgubljena jer API vraća podatke samo za prethodnih pet minuta.
+Za odbranu projekta je dovoljno da sistem radi tokom demonstracije. Ako prekid traje duže od pet minuta, pojedina merenja mogu biti trajno izgubljena jer API vraća podatke samo za prethodnih pet minuta.
 
 Koja ograničenja postoje u pogledu pristupa podacima i njihovog čuvanja?
 Projekat koristi javne podatke i nema posebnih zahteva za mesto čuvanja. Podaci ostaju na lokalnom računaru. Za povezivanje lokacija sistem koristi približne koordinate, a u pregledu prikazuje zemlju, grad i oznaku lokacije. Pristup je samo za čitanje.
 
 Da li je potrebno usaglasiti oznake iz različitih izvora?
-Da. U gradske analize ulaze samo merna mesta za koja je u popisu naveden grad. Za šest od 401 oznake dostupni su i šifra stanice, tip područja i nadmorska visina. Sistem zadržava i ostala merenja. Senzore povezuje sa gradom na osnovu koordinata. Za spajanje podataka koristi UTC, a za prikaz lokalno vreme.
+Da. U gradske analize ulaze samo merna mesta za koja je u popisu naveden grad. Od ukupno 401 oznake mernih mesta, za šest su dostupni šifra stanice, tip područja i nadmorska visina. Ostala merenja treba sačuvati. Senzore treba povezati sa gradom prema koordinatama. Za spajanje podataka treba koristiti UTC, a za prikaz lokalno vreme.
 
 Šta najviše otežava pouzdanu i brzu obradu?
 Nedostaju pojedina merenja, senzori imaju različite razmake između očitavanja, a male datoteke se gomilaju. Zato sistem proverava pokrivenost svakog perioda i čuva više merenja u jednoj datoteci. Za duži rad trebalo bi objediniti datoteke po danima.
 
-Na izbor arhitekture najviše utiču raspoloživi računarski resursi, različiti formati podataka i potreba za poređenjem novih merenja sa istorijskim vrednostima. Sa asistentom treba proveriti rok čuvanja sirovih očitavanja i kriterijume pokrivenosti, a sa koordinatorom da li poluprečnik od 15 km odgovara području koje prati.
+Na izbor arhitekture najviše utiču raspoloživi računarski resursi, različiti formati podataka i potreba za poređenjem novih merenja sa istorijskim vrednostima. Sa asistentom treba proveriti koliko dugo čuvati sirova očitavanja i koliko je merenja potrebno za pouzdano poređenje. Sa koordinatorom treba proveriti da li krug poluprečnika 15 km oko centra grada obuhvata područje koje prati.
 ---
-Dodatak uz upitnik – obrazloženje arhitekture
+Dodatak uz upitnik - obrazloženje arhitekture
 
 Kako se sistem pokreće na jednom računaru?
-Projekat se realizuje na postojećem računaru, bez dodatnih troškova zakupa infrastrukture. Zato Docker Compose pokreće sve komponente u kontejnerima na zajedničkoj mreži. Podaci ostaju u trajnim volumenima. Jedan računar je dovoljan za demonstraciju, ali kvar diska ugrožava sve servise.
+Projekat se realizuje na postojećem ličnom računaru, bez dodatnih troškova zakupa infrastrukture. Docker Compose pokreće sve komponente u kontejnerima na zajedničkoj mreži. Podaci ostaju u trajnim volumenima. Jedan računar je dovoljan za demonstraciju, ali kvar diska ugrožava sve servise.
 
 Zašto je jezero podataka na HDFS-u podeljeno na tri zone?
-Potrebno je omogućiti ponovnu obradu istorijskih podataka i sačuvanih očitavanja senzora čak i kada izvorni servisi nisu dostupni. HDFS omogućava skriptama napisanim u Pythonu i aplikacijama koje koriste Spark da pristupaju istim podacima. U medaljonskoj arhitekturi zona Raw čuva EEA datoteke u formatu Parquet, NASA POWER u JSON-u i grupe očitavanja senzora u JSONL-u. Silver sadrži proverena merenja i satne podatke po gradu. Curated čuva mesečne izveštaje i istorijske percentile koje koristi obrada toka.
+Izvorne podatke treba sačuvati da bi se obrada mogla ponoviti i kada servisi nisu dostupni. HDFS omogućava da skripte napisane u Pythonu i aplikacije koje koriste Spark pristupaju istim datotekama. U medaljonskoj arhitekturi zona Raw čuva merenja EEA u formatu Parquet, podatke NASA POWER u formatu JSON i očitavanja senzora u formatu JSONL. Zona Silver sadrži proverena merenja i satne podatke po gradovima. Na osnovu satnih podataka iz zone Silver Spark SQL računa mesečne proseke i razlike između gradova. Za svaki grad, mesec i sat u danu računa i 90. percentil koncentracije PM₂.₅. Rezultate upisuje u zonu Curated.
 NameNode vodi evidenciju datoteka, a DataNode čuva blokove. Zadatak lake-init priprema direktorijume i prava za upis. Jedan DataNode pojednostavljuje lokalno pokretanje, ali nema rezervne kopije blokova na drugom računaru.
 
 Zašto je potrebno uskladiti redosled preuzimanja, obrade i provere podataka?
-Preuzimanje stotina datoteka može da se prekine. Python zato preuzima samo datoteke koje nedostaju i proverava njihov format. Za orkestraciju sam izabrao Apache Airflow jer omogućava definisanje redosleda izvršavanja zadataka i automatsko ponavljanje neuspešnih koraka. Pri prvom pokretanju Airflow redom izvršava učitavanje, obradu u Sparku i proveru rezultata. Neuspešan korak ponavlja jednom. Dok traje obrada arhive, sakupljač i dalje prikuplja očitavanja, a potrošač ih upisuje u jezero. Poređenje sa istorijom počinje tek kada je profil spreman.
+Preuzimanje stotina datoteka može da se prekine. Zato skripte napisane u Pythonu preuzimaju samo datoteke koje nedostaju i proveravaju njihov format. Za orkestraciju koristim Apache Airflow jer omogućava da odredim redosled zadataka i ponovim neuspešan korak. Zbog ograničenih resursa pokreće po jedan zadatak. Prvo učitava podatke, zatim pokreće obradu u Sparku i na kraju proverava rezultate. Ako zadatak ne uspe, Airflow ga automatski ponavlja jednom. Dok traje obrada arhive, sakupljač i dalje prikuplja merenja, a potrošač ih upisuje u jezero. Poređenje sa istorijskim vrednostima počinje tek kada je profil spreman.
 
 Kako se porede gradovi pri sličnim vremenskim uslovima?
-Analitičar želi da uporedi gradove pri sličnom vremenu. Spark SQL paralelno obrađuje arhivu, za svaki polutant računa medijanu po gradu i satu i povezuje je sa podacima NASA POWER za isti grad i sat u UTC. Temperatura i brzina vetra služe za izbor sati. Za KT3 planiram da ispitam i kako se koncentracije menjaju sa smerom vetra, vlažnošću, padavinama i pritiskom.
+Analitičaru su potrebni uporedivi podaci za svaki grad i sat. Spark SQL paralelno obrađuje arhivu i za svaki polutant računa medijanu po gradu i satu. Zatim je povezuje sa podacima NASA POWER za isti grad i sat (UTC). Za KT3 planiram da ispitam i kako se koncentracije menjaju sa smerom vetra, vlažnošću, padavinama i pritiskom.
 Za mesečno poređenje sistem izdvaja sate za koje postoje merenja oba polutanta u oba grada. Razlika u temperaturi ne sme biti veća od 2 °C, a razlika u brzini vetra od 1 m/s. Potrebna su najmanje 24 uparena sata u mesecu. U januaru 2024. Beograd i Beč imali su 102 takva sata. Prosečna koncentracija PM₂.₅ u Beogradu bila je za 22,87 µg/m³ viša.
 ---
 Kako sistem sprečava višestruko brojanje istog očitavanja?
@@ -102,7 +102,7 @@ Koordinator prati lokacije tokom smene, pa Spark Structured Streaming svakog min
 Za lokacije do 15 km od centra izabranog grada u istoj zemlji sistem koristi 90. percentil satnih koncentracija iz 2024. i 2025. za taj grad, mesec i lokalni sat. Potrebno je najmanje 30 istorijskih vrednosti. Za ostale lokacije prikazuju se samo izmerene vrednosti. Odstupanje služi koordinatoru za izbor lokacije za proveru.
 
 Zašto se rezultati čuvaju u posebnoj bazi?
-Korisnici često otvaraju iste preglede. PostgreSQL zato čuva gotove mesečne proseke, razlike između gradova i satne rezultate po lokaciji. Novo očitavanje ažurira red za istu zemlju, lokaciju i sat. Grafana čita te redove SQL upitima bez ponovne obrade jezera.
+Analitičar i koordinator često otvaraju iste preglede. PostgreSQL zato čuva gotove mesečne proseke, razlike između gradova i satne rezultate po lokaciji. Novo očitavanje ažurira red za istu zemlju, lokaciju i sat. Grafana na kontrolnoj tabli prikazuje rezultate SQL upita i osvežava ih svakog minuta, bez ponovne obrade arhive.
 
 Kako se prikazuje pouzdanost poređenja?
 Korisnicima je važno da znaju na osnovu koliko merenja je izvršeno poređenje. Zato Grafana uz rezultate prikazuje broj uparenih sati i broj očitavanja po lokaciji. Odstupanje od istorijskog profila prikazuje deset minuta po završetku sata ako postoji bar jedno merenje u svakoj četvrtini sata. Za nepotpun sat polje ostaje prazno.
