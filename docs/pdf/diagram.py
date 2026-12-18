@@ -95,12 +95,13 @@ if __name__ == "__main__":
     txt(42, 65, title, 32, ink, "B")
     rect(42, 94, 1356, 1, "#C4D3DA")
     batch_columns = [
-        (42, 203),
-        (280, 184),
-        (499, 188),
-        (722, 206),
-        (963, 200),
-        (1198, 200),
+        (42, 201),
+        (261, 145),
+        (424, 134),
+        (576, 196),
+        (790, 200),
+        (1008, 200),
+        (1226, 172),
     ]
     stream_columns = [
         (42, 201),
@@ -117,6 +118,7 @@ if __name__ == "__main__":
         ("store", "HDFS · Raw", ["Parquet i JSON"]),
         ("step", "Spark SQL", ["Provera merenja", "Spajanje po gradu i satu"]),
         ("store", "HDFS · Silver", ["Proverena merenja", "Satni podaci po gradovima"]),
+        ("step", "Spark SQL", ["Mesečne agregacije", "Računanje 90. percentila"]),
         ("store", "HDFS · Curated", ["Mesečni izveštaji", "Istorijski profil PM₂.₅"]),
     ]
     stream = [
@@ -144,17 +146,17 @@ if __name__ == "__main__":
                 arrow([(previous, y + 57), (x, y + 57)])
             previous = x + w
     box(
-        280,
+        261,
         317,
-        648,
+        511,
         78,
         "Apache Airflow",
         ["Učitavanje   →   obrada   →   provera rezultata"],
         "service",
     )
-    for x in (372, 825):
+    for x in (333.5, 674):
         arrow([(x, 317), (x, 272)], muted, True)
-    arrow([(1234, 272), (1234, 354), (1063, 354), (1063, 479)])
+    arrow([(1254, 272), (1254, 354), (1063, 354), (1063, 479)])
     txt(1076, 340, "Istorijski profil", 15, muted)
     arrow([(1359, 272), (1359, 479)])
     txt(1254, 402, "Izveštaji", 15, muted)
