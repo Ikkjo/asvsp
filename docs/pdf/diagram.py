@@ -76,7 +76,8 @@ def box(x, y, w, h, title, lines, role):
     top = y + (h - 25 * len(lines)) / 2 + 6
     txt(x + 15, top, title, 16, color, "B", maxw=w - 27)
     for i, line in enumerate(lines):
-        txt(x + 15, top + 26 + i * 22, line, 14, ink, maxw=w - 26)
+        size = min(14, (w - 26) / font.stringWidth(line, "R", 1))
+        txt(x + 15, top + 26 + i * 22, line, size, ink, maxw=w - 26)
 
 
 styles = {
@@ -115,18 +116,18 @@ if __name__ == "__main__":
         ("step", "Python", ["Preuzimanje", "Provera formata"]),
         ("store", "HDFS · Raw", ["Parquet i JSON"]),
         ("step", "Spark SQL", ["Provera merenja", "Spajanje po gradu i satu"]),
-        ("store", "HDFS · Silver", ["Proverena merenja", "Satni podaci po gradu"]),
-        ("store", "HDFS · Curated", ["Izveštaji po mesecu", "Istorijski profil PM₂.₅"]),
+        ("store", "HDFS · Silver", ["Proverena merenja", "Satni podaci po gradovima"]),
+        ("store", "HDFS · Curated", ["Mesečni izveštaji", "Istorijski profil PM₂.₅"]),
     ]
     stream = [
         ("source", "Sensor.Community", ["JSON · poslednjih 5 min"]),
         (
             "service",
             "Python + SQLite",
-            ["Čitanje na 60 s", "Nove grupe na 20 s"],
+            ["Preuzimanje na 60 s", "Slanje na 20 s"],
         ),
         ("service", "Kafka", ["Tema sc.rs-at"]),
-        ("service", "Kafka potrošač", ["Upis grupe", "Potvrda prijema"]),
+        ("service", "Kafka potrošač", ["Upis merenja", "Potvrda prijema"]),
         ("store", "HDFS · Raw", ["JSONL"]),
         ("step", "Spark", ["Structured Streaming", "Satni prosek PM₂.₅"]),
         ("store", "PostgreSQL", ["Mesečni izveštaji", "Satni rezultati"]),
