@@ -93,13 +93,29 @@ if __name__ == "__main__":
     init("Dijagram_Arhitekture", (1440, 870), title)
     txt(42, 65, title, 32, ink, "B")
     rect(42, 94, 1356, 1, "#C4D3DA")
-    columns = [(42, 203), (280, 184), (499, 188), (722, 206), (963, 200), (1198, 200)]
+    batch_columns = [
+        (42, 203),
+        (280, 184),
+        (499, 188),
+        (722, 206),
+        (963, 200),
+        (1198, 200),
+    ]
+    stream_columns = [
+        (42, 201),
+        (265, 178),
+        (465, 125),
+        (612, 166),
+        (800, 141),
+        (963, 200),
+        (1198, 200),
+    ]
     batch = [
-        ("source", "EEA i NASA POWER", ["Merna mesta i PM", "Vremenski uslovi"]),
+        ("source", "EEA i NASA POWER", ["Merenja čestica", "Vremenski uslovi"]),
         ("step", "Python", ["Preuzimanje", "Provera formata"]),
         ("store", "HDFS · Raw", ["Parquet i JSON"]),
         ("step", "Spark SQL", ["Provera merenja", "Spajanje po gradu i satu"]),
-        ("store", "HDFS · Silver", ["Merna mesta", "Satni podaci po gradu"]),
+        ("store", "HDFS · Silver", ["Proverena merenja", "Satni podaci po gradu"]),
         ("store", "HDFS · Curated", ["Izveštaji po mesecu", "Istorijski profil PM₂.₅"]),
     ]
     stream = [
@@ -107,22 +123,25 @@ if __name__ == "__main__":
         (
             "service",
             "Python + SQLite",
-            ["Provera ID-ja na 60 s", "Slanje grupa na 20 s"],
+            ["Čitanje na 60 s", "Nove grupe na 20 s"],
         ),
         ("service", "Kafka", ["Tema sc.rs-at"]),
-        ("service", "Kafka potrošač", ["Upis u HDFS Raw", "u formatu JSONL"]),
-        ("step", "Spark", ["Structured Streaming", "Poređenje na 60 s"]),
+        ("service", "Kafka potrošač", ["Upis grupe", "Potvrda prijema"]),
+        ("store", "HDFS · Raw", ["JSONL"]),
+        ("step", "Spark", ["Structured Streaming", "Satni prosek PM₂.₅"]),
         ("store", "PostgreSQL", ["Mesečni izveštaji", "Satni rezultati"]),
     ]
-    for y, heading, row in [
-        (158, "Paketna obrada", batch),
-        (479, "Obrada toka", stream),
+    for y, heading, columns, row in [
+        (158, "Paketna obrada", batch_columns, batch),
+        (479, "Obrada toka", stream_columns, stream),
     ]:
         txt(42, y - 23, heading, 20, ink, "B")
-        for (x, w), (role, name, lines) in zip(columns, row):
+        previous = None
+        for (x, w), (role, name, lines) in zip(columns, row, strict=True):
             box(x, y, w, 114, name, lines, role)
-            if x > 42:
-                arrow([(x - 35, y + 57), (x, y + 57)])
+            if previous is not None:
+                arrow([(previous, y + 57), (x, y + 57)])
+            previous = x + w
     box(
         280,
         317,
@@ -139,7 +158,7 @@ if __name__ == "__main__":
     arrow([(1359, 272), (1359, 479)])
     txt(1254, 402, "Izveštaji", 15, muted)
     arrow([(1298, 593), (1298, 656)])
-    box(963, 656, 435, 85, "Grafana", ["SQL upiti"], "service")
+    box(963, 656, 435, 85, "Grafana", ["SQL upiti · osvežavanje na 60 s"], "service")
     arrow([(963, 698), (928, 698)])
     box(
         499,
@@ -147,7 +166,7 @@ if __name__ == "__main__":
         429,
         85,
         "Korisnici",
-        ["Analitičar kvaliteta vazduha i koordinator monitoringa"],
+        ["Analitičar za kvalitet vazduha i koordinator monitoringa"],
         "users",
     )
     rect(42, 786, 1356, 1, "#C4D3DA")
