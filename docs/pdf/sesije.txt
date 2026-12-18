@@ -2,7 +2,7 @@ Sesija projektovanja arhitekture
 Analiza i praćenje kvaliteta vazduha u Srbiji i Austriji
 Ilija Kalinić, E9 7/2023
 
-Pitanja prate upitnik sa predavanja „Uvod u ASVSP“ (slajdovi 111–114). U dodatku je objašnjeno kako su odgovori uticali na izbor arhitekture (slajd 116). Budžet i očekivani broj korisnika procenjeni su za potrebe studentskog projekta.
+U dodatku je objašnjeno kako su odgovori uticali na izbor arhitekture. Budžet i očekivani broj korisnika procenjeni su za potrebe studentskog projekta.
 
 Da li je potreban rad u oblaku?
 Ne. Sistem treba da radi na jednom računaru, bez dodatnih troškova zakupa infrastrukture. Pristup internetu potreban je za preuzimanje novih podataka.
@@ -15,9 +15,6 @@ Projekat radim samostalno. Imam iskustva sa Pythonom, SQL-om i Dockerom. Prednos
 
 Koliki je budžet?
 Koristim postojeći lični računar i besplatne alate otvorenog koda. Zbog ograničenih resursa prihvatljivo je da obrada arhive traje duže.
-
-Koji je rok i šta treba pripremiti?
-Do 19. decembra 2026. u 7 časova treba predati dorađenu prezentaciju sa KT1, dijagram arhitekture i popunjen upitnik sa obrazloženjem odluka. Za proveru arhitekture koristim mesečno poređenje gradova i poređenje novih merenja sa istorijskim vrednostima.
 
 Da li se mogu koristiti alati trećih strana, otvoreni kod i probne verzije?
 Da. Mogu da koristim alate trećih strana i softver otvorenog koda. Izbegavam probne verzije kako bih sistem mogao da koristim i posle odbrane.
@@ -73,7 +70,7 @@ Da. U gradske analize ulaze samo merna mesta za koja je u popisu naveden grad. O
 Šta najviše otežava pouzdanu i brzu obradu?
 Nedostaju pojedina merenja, senzori imaju različite razmake između očitavanja, a male datoteke se gomilaju. Zato sistem proverava pokrivenost svakog perioda i čuva više merenja u jednoj datoteci. Za duži rad trebalo bi objediniti datoteke po danima.
 
-Na izbor arhitekture najviše utiču raspoloživi računarski resursi, različiti formati podataka i potreba za poređenjem novih merenja sa istorijskim vrednostima. Sa asistentom treba proveriti koliko dugo čuvati sirova očitavanja i koliko je merenja potrebno za pouzdano poređenje. Sa koordinatorom treba proveriti da li krug poluprečnika 15 km oko centra grada obuhvata područje koje prati.
+Na izbor arhitekture najviše utiču raspoloživi računarski resursi, različiti formati podataka i potreba za poređenjem novih merenja sa istorijskim vrednostima.
 ---
 Dodatak uz upitnik - obrazloženje arhitekture
 
